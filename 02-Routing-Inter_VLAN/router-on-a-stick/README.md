@@ -101,6 +101,6 @@ Reply from 192.168.20.30: bytes=32 time<1ms TTL=127
 Reply from 192.168.20.30: bytes=32 time<1ms TTL=127
 
 Ping statistics for 192.168.20.30:
-    Packets: Sent = 4, Received = 3, Lost = 1 (25%  loss),
+    Packets: Sent = 4, Received = 3, Lost = 1 (25% loss),
 ```
 *Caption: Successful ICMP echo replies verifying that packets successfully traversed the switch, crossed the 802.1Q trunk, routed through the gateway, and reached the alternate VLAN subnet.*
