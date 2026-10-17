@@ -3,6 +3,9 @@
 ## 🎯 Objective
 Configured Inter-VLAN routing using a Layer 3 router connected via a single physical trunk link to route traffic between VLAN 10 (SALES) and VLAN 20 (ENGINEERING) using IEEE 802.1Q encapsulation.
 
+## 🖧 Network Topology
+![Topology Diagram](topology.png)
+
 ## 🖧 Network Topology & IP Addressing Scheme
 
 | Device Name | Interface | Assigned VLAN / Function | IP Address | Subnet Mask | Default Gateway |
