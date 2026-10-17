@@ -1,0 +1,43 @@
+! --- SWITCH CONFIGURATION (MAIN-SW) ---
+enable
+configure terminal
+
+vlan 10
+ name SALES
+vlan 20
+ name ENGINEERING
+exit
+
+interface range fastEthernet 0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+
+interface range fastEthernet 0/3 - 4
+ switchport mode access
+ switchport access vlan 20
+exit
+
+interface gigabitEthernet 0/1
+ switchport mode trunk
+ no shutdown
+end
+write memory
+
+
+! --- ROUTER CONFIGURATION (MAIN-RTR) ---
+enable
+configure terminal
+
+interface gigabitEthernet 0/0
+ no shutdown
+exit
+
+interface gigabitEthernet 0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+
+interface gigabitEthernet 0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+end
+write memory
