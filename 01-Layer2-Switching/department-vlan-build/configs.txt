@@ -1,0 +1,22 @@
+! --- Switch Configuration Export ---
+! Lab: Department VLAN Build (Standard VLAN & Isolation)
+! Device: Switch01
+
+enable
+configure terminal
+
+vlan 10
+ name HR
+vlan 20
+ name Sales
+
+interface range FastEthernet 0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+
+interface range FastEthernet 0/3 - 4
+ switchport mode access
+ switchport access vlan 20
+
+end
+write memory
