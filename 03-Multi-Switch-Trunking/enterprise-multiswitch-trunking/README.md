@@ -106,12 +106,91 @@ end
 
 ## ✅ Verification & Testing
 
-### 1. Intra-VLAN Cross-Switch Communication (VLAN 10)
+### 1. Trunk Link Verification (MAIN-SW)
+```text
+MAIN-SW# show interfaces trunk
+Port        Mode         Encapsulation  Status        Native vlan
+Gig0/1      on           802.1q         trunking      1
+Gig0/2      on           802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Gig0/1      1-1005
+Gig0/2      1-1005
+
+Port        Vlans allowed and active in management domain
+Gig0/1      1,10,20
+Gig0/2      1,10,20
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Gig0/1      1,10,20
+Gig0/2      1,10,20
+```
+*Caption: Gig0/1 (router uplink) and Gig0/2 (inter-switch uplink) are both trunking and actively carrying VLANs 10 and 20.*
+
+### 2. Trunk Link Verification (SUB-SW)
+```text
+SUB-SW# show interfaces trunk
+Port        Mode         Encapsulation  Status        Native vlan
+Gig0/1      on           802.1q         trunking      1
+
+Port        Vlans allowed on trunk
+Gig0/1      1-1005
+
+Port        Vlans allowed and active in management domain
+Gig0/1      1,10,20
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Gig0/1      1,10,20
+```
+*Caption: The SUB-SW side of the inter-switch link is also trunking and forwarding VLANs 10 and 20, confirming both ends agree on the trunk.*
+
+### 3. VLAN Assignment Verification (MAIN-SW)
+```text
+MAIN-SW# show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10, Fa0/11, Fa0/12
+                                                Fa0/13, Fa0/14, Fa0/15, Fa0/16
+                                                Fa0/17, Fa0/18, Fa0/19, Fa0/20
+                                                Fa0/21, Fa0/22, Fa0/23, Fa0/24
+10   SALES                            active    Fa0/1, Fa0/2
+20   ENGINEERING                      active    Fa0/3, Fa0/4
+1002 fddi-default                     active
+1003 token-ring-default               active
+1004 fddinet-default                  active
+1005 trnet-default                    active
+```
+*Caption: Local access ports are correctly bound to their VLANs (Fa0/1–2 → VLAN 10, Fa0/3–4 → VLAN 20). Trunk ports are not listed as access ports.*
+
+### 4. VLAN Assignment Verification (SUB-SW)
+```text
+SUB-SW# show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/5, Fa0/6, Fa0/7, Fa0/8
+                                                Fa0/9, Fa0/10, Fa0/11, Fa0/12
+                                                Fa0/13, Fa0/14, Fa0/15, Fa0/16
+                                                Fa0/17, Fa0/18, Fa0/19, Fa0/20
+                                                Fa0/21, Fa0/22, Fa0/23, Fa0/24
+                                                Gig0/2
+10   SALES                            active    Fa0/1, Fa0/2
+20   ENGINEERING                      active    Fa0/3, Fa0/4
+1002 fddi-default                     active
+1003 token-ring-default               active
+1004 fddinet-default                  active
+1005 trnet-default                    active
+```
+*Caption: Remote access ports match the same VLAN plan. Gig0/2 appears in VLAN 1 because it is an unused port left in the default VLAN — only Gig0/1 is configured as the trunk.*
+
+### 5. Intra-VLAN Cross-Switch Communication (VLAN 10)
 Pinged from PC0 (MAIN-SW) to PC4 (SUB-SW):
 ```text
 C:\> ping 192.168.10.30
 ```
-**Expected Output:**
+**Actual Output:**
 ```text
 Reply from 192.168.10.30: bytes=32 time<1ms TTL=128
 Reply from 192.168.10.30: bytes=32 time<1ms TTL=128
@@ -122,12 +201,12 @@ Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
 ```
 *Caption: Successful 0% packet loss test proving that VLAN 10 traffic successfully traverses across physical switches via the inter-switch trunk.*
 
-### 2. Inter-VLAN Routing Across Switches
+### 6. Inter-VLAN Routing Across Switches
 Pinged from PC0 (MAIN-SW in VLAN 10) to PC7 (SUB-SW in VLAN 20):
 ```text
 C:\> ping 192.168.20.40
 ```
-**Expected Output:**
+**Actual Output:**
 ```text
 Request timed out.
 Reply from 192.168.20.40: bytes=32 time<1ms TTL=127
@@ -136,4 +215,4 @@ Reply from 192.168.20.40: bytes=32 time<1ms TTL=127
 
 Packets: Sent = 4, Received = 3, Lost = 1 (25% loss)
 ```
-*Caption: Successful inter-VLAN routing test showing packets traversing switches, crossing trunks, and routing through the gateway to reach the alternate subnet.*
+*Caption: Successful inter-VLAN routing test showing packets traversing switches, crossing trunks, and routing through the gateway to reach the alternate subnet. The first packet times out while the router resolves the destination MAC via ARP; the remaining three replies confirm end-to-end connectivity with TTL 127 (one routed hop).*
