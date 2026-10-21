@@ -1,0 +1,90 @@
+==================================================
+DEVICE 1: MAIN-SW (Switch 1)
+==================================================
+enable
+configure terminal
+
+! Create VLAN databases
+vlan 10
+ name SALES
+vlan 20
+ name ENGINEERING
+exit
+
+! Assign Access Ports for Local PCs (PC0-PC3)
+interface range fastEthernet 0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+
+interface range fastEthernet 0/3 - 4
+ switchport mode access
+ switchport access vlan 20
+
+! Configure Trunk to Router
+interface gigabitEthernet 0/1
+ switchport mode trunk
+ no shutdown
+
+! Configure Inter-Switch Trunk to SUB-SW
+interface gigabitEthernet 0/2
+ switchport mode trunk
+ no shutdown
+
+end
+write memory
+
+
+==================================================
+DEVICE 2: SUB-SW (Switch 2)
+==================================================
+enable
+configure terminal
+
+! Create VLAN databases (Must match Switch 1)
+vlan 10
+ name SALES
+vlan 20
+ name ENGINEERING
+exit
+
+! Assign Access Ports for Remote PCs (PC4-PC7)
+interface range fastEthernet 0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+
+interface range fastEthernet 0/3 - 4
+ switchport mode access
+ switchport access vlan 20
+
+! Configure Inter-Switch Trunk back to MAIN-SW
+interface gigabitEthernet 0/1
+ switchport mode trunk
+ no shutdown
+
+end
+write memory
+
+
+==================================================
+DEVICE 3: MAIN-RTR (Router Gateway)
+==================================================
+enable
+configure terminal
+
+! Enable physical port facing MAIN-SW
+interface gigabitEthernet 0/0
+ no shutdown
+exit
+
+! Configure Subinterface for VLAN 10 (SALES Gateway)
+interface gigabitEthernet 0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+
+! Configure Subinterface for VLAN 20 (ENGINEERING Gateway)
+interface gigabitEthernet 0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+
+end
+write memory
