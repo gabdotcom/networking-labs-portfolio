@@ -6,4 +6,5 @@ This repository documents my hands-on networking journey toward the CCNA certifi
   * [Department VLAN Build](./01-Layer2-Switching/department-vlan-build/)
 * **Section 2: Routing & Inter-VLAN**
   * [Router-on-a-Stick Inter-VLAN Routing](./02-Routing-Inter_VLAN/router-on-a-stick/)
-* **Section 3: Security & ACLs**
+* **Section 3: Multi-Switch Trunking & Inter-VLAN**
+  * [Enterprise Multi-Switch Inter-VLAN Routing & Trunking](./03-Multi-Switch-Trunking/enterprise-multiswitch-trunking/)
