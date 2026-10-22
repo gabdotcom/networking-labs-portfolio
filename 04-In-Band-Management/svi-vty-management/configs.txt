@@ -1,0 +1,125 @@
+! --- LAB: In-Band Switch Management (SVI & VTY) ---
+! --- DEVICE 1: MAIN-SW (Core / Floor Switch) ---
+! Note: credentials below are lab-only. Never use weak passwords in production.
+
+enable
+configure terminal
+
+hostname MAIN-SW
+ip domain-name enterprise.local
+
+! Create VLAN databases
+vlan 10
+ name SALES
+vlan 20
+ name ENGINEERING
+exit
+
+! Assign access ports for local PCs (PC0-PC3)
+interface range fastEthernet 0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+
+interface range fastEthernet 0/3 - 4
+ switchport mode access
+ switchport access vlan 20
+
+! Configure trunk to router
+interface gigabitEthernet 0/1
+ switchport mode trunk
+ no shutdown
+
+! Configure inter-switch trunk to SUB-SW
+interface gigabitEthernet 0/2
+ switchport mode trunk
+ no shutdown
+
+! Management SVI (VLAN 10)
+interface vlan 10
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+exit
+
+ip default-gateway 192.168.10.1
+
+! Remote management access (VTY lines)
+enable secret cisco123
+line vty 0 4
+ password cisco123
+ login
+ transport input telnet
+end
+write memory
+
+
+! --- DEVICE 2: SUB-SW (Access / Floor Switch) ---
+
+enable
+configure terminal
+
+hostname SUB-SW
+ip domain-name enterprise.local
+
+! Create VLAN databases (must match MAIN-SW)
+vlan 10
+ name SALES
+vlan 20
+ name ENGINEERING
+exit
+
+! Assign access ports for remote PCs (PC4-PC7)
+interface range fastEthernet 0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+
+interface range fastEthernet 0/3 - 4
+ switchport mode access
+ switchport access vlan 20
+
+! Configure inter-switch trunk back to MAIN-SW
+interface gigabitEthernet 0/1
+ switchport mode trunk
+ no shutdown
+
+! Management SVI (VLAN 10)
+interface vlan 10
+ ip address 192.168.10.3 255.255.255.0
+ no shutdown
+exit
+
+ip default-gateway 192.168.10.1
+
+! Remote management access (VTY lines)
+enable secret cisco123
+line vty 0 4
+ password cisco123
+ login
+ transport input telnet
+end
+write memory
+
+
+! --- DEVICE 3: MAIN-RTR (Router Gateway) ---
+
+enable
+configure terminal
+
+hostname MAIN-RTR
+
+! Enable physical port facing MAIN-SW
+interface gigabitEthernet 0/0
+ no shutdown
+exit
+
+! Configure subinterface for VLAN 10 (SALES gateway)
+interface gigabitEthernet 0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+
+! Configure subinterface for VLAN 20 (ENGINEERING gateway)
+interface gigabitEthernet 0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+
+end
+write memory
