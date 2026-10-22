@@ -8,3 +8,5 @@ This repository documents my hands-on networking journey toward the CCNA certifi
   * [Router-on-a-Stick Inter-VLAN Routing](./02-Routing-Inter_VLAN/router-on-a-stick/)
 * **Section 3: Multi-Switch Trunking & Inter-VLAN**
   * [Enterprise Multi-Switch Inter-VLAN Routing & Trunking](./03-Multi-Switch-Trunking/enterprise-multiswitch-trunking/)
+* **Section 4: In-Band Management**
+  * [In-Band Switch Management (SVI & VTY)](./04-In-Band-Management/svi-vty-management/)
