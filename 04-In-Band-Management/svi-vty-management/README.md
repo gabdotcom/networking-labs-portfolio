@@ -204,4 +204,4 @@ SUB-SW(config)#
 ```
 *Caption: A successful Telnet session from PC0 into the remote switch's VTY lines, confirming remote CLI administration works without a console cable.*
 
-> ⚠️ **Security note:** Telnet sends credentials in cleartext. Production networks should use SSH instead. SSH remote management is the next lab in this section: `04-In-Band-Management/ssh-remote-management/`.
+> ⚠️ **Security note:** Telnet sends credentials in cleartext. Production networks should use SSH instead. SSH remote management is the next lab in this section: [SSH Remote Management](../ssh-remote-management/).

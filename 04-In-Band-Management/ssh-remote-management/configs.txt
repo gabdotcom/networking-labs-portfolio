@@ -1,0 +1,175 @@
+! --- LAB: SSH Remote Management (Secure In-Band Management) ---
+! --- DEVICE 1: MAIN-SW (Core / Floor Switch) ---
+! Note: credentials below are lab-only. Never commit real secrets or use weak passwords.
+
+enable
+configure terminal
+
+hostname MAIN-SW
+
+! --- BASE NETWORK (same as Lab 04) ---
+vlan 10
+ name SALES
+vlan 20
+ name ENGINEERING
+exit
+
+! Assign access ports for local PCs (PC0-PC3)
+interface range fastEthernet 0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+
+interface range fastEthernet 0/3 - 4
+ switchport mode access
+ switchport access vlan 20
+
+! Trunk to router
+interface gigabitEthernet 0/1
+ switchport mode trunk
+ no shutdown
+
+! Inter-switch trunk to SUB-SW
+interface gigabitEthernet 0/2
+ switchport mode trunk
+ no shutdown
+
+! Management SVI (VLAN 10)
+interface vlan 10
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+exit
+
+ip default-gateway 192.168.10.1
+
+! Privileged EXEC protection
+enable secret cisco123
+
+! --- SSH CONFIGURATION ---
+! 1. Local user account (privilege 15 = full administrative access)
+username admin privilege 15 secret Cisco123!
+
+! 2. Domain name (required before generating RSA keys)
+ip domain-name enterprise.local
+
+! 3. Generate the RSA key pair.
+!    Packet Tracer's 2960 rejects the inline "modulus 1024" argument.
+!    Run the command below, then type 1024 at the prompt:
+!    How many bits in the modulus [512]: 1024
+!    >>> PAUSE: let the prompt finish before pasting the next line. <<<
+crypto key generate rsa
+
+! 4. Force SSH version 2 (SSHv1 is obsolete and insecure)
+ip ssh version 2
+
+! 5. VTY lines: authenticate against the local user database, allow SSH only
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+
+end
+write memory
+
+
+! --- DEVICE 2: SUB-SW (Access / Floor Switch) ---
+
+enable
+configure terminal
+
+hostname SUB-SW
+
+! --- BASE NETWORK (same as Lab 04) ---
+vlan 10
+ name SALES
+vlan 20
+ name ENGINEERING
+exit
+
+! Assign access ports for remote PCs (PC4-PC7)
+interface range fastEthernet 0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+
+interface range fastEthernet 0/3 - 4
+ switchport mode access
+ switchport access vlan 20
+
+! Inter-switch trunk back to MAIN-SW
+interface gigabitEthernet 0/1
+ switchport mode trunk
+ no shutdown
+
+! Management SVI (VLAN 10)
+interface vlan 10
+ ip address 192.168.10.3 255.255.255.0
+ no shutdown
+exit
+
+ip default-gateway 192.168.10.1
+
+! Privileged EXEC protection
+enable secret cisco123
+
+! --- SSH CONFIGURATION ---
+! 1. Local user account (privilege 15 = full administrative access)
+username admin privilege 15 secret Cisco123!
+
+! 2. Domain name (required before generating RSA keys)
+ip domain-name enterprise.local
+
+! 3. Generate the RSA key pair.
+!    Packet Tracer's 2960 rejects the inline "modulus 1024" argument.
+!    Run the command below, then type 1024 at the prompt:
+!    How many bits in the modulus [512]: 1024
+!    >>> PAUSE: let the prompt finish before pasting the next line. <<<
+crypto key generate rsa
+
+! 4. Force SSH version 2 (SSHv1 is obsolete and insecure)
+ip ssh version 2
+
+! 5. VTY lines: authenticate against the local user database, allow SSH only
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+
+end
+write memory
+
+
+! --- DEVICE 3: MAIN-RTR (Router Gateway) ---
+
+enable
+configure terminal
+
+hostname MAIN-RTR
+
+! Enable physical port facing MAIN-SW
+interface gigabitEthernet 0/0
+ no shutdown
+exit
+
+! Subinterface for VLAN 10 (SALES gateway)
+interface gigabitEthernet 0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+
+! Subinterface for VLAN 20 (ENGINEERING gateway)
+interface gigabitEthernet 0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+
+end
+write memory
+
+
+! --- OPTIONAL HARDENING (apply after SSH works) ---
+! service password-encryption
+! banner motd # Unauthorized access is prohibited #
+! line vty 0 4
+!  exec-timeout 5 0
+!  exit
+! ip ssh time-out 60
+! ip ssh authentication-retries 3
+! no ip http server
+! no ip http secure-server
