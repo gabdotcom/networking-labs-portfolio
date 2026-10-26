@@ -1,12 +1,12 @@
 # Lab: In-Band Switch Management (SVI & VTY)
 
-## 🎯 Objective
+## Objective
 Configured in-band management on two Cisco switches so they can be administered remotely over the production network. The lab builds an 8-PC, 2-switch, 2-VLAN topology with router-on-a-stick routing, assigns each switch a management IP address on an SVI (Switch Virtual Interface), and enables remote CLI access through VTY (Virtual Teletype) lines.
 
-## 🖧 Network Topology
+## Network Topology
 ![Topology Diagram](topology.png)
 
-## 🖧 Network Topology & IP Addressing Scheme
+## Network Topology & IP Addressing Scheme
 
 | Device Name | Interface | Assigned VLAN / Function | IP Address | Subnet Mask | Default Gateway |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -26,14 +26,14 @@ Configured in-band management on two Cisco switches so they can be administered 
 | **MAIN-RTR** | Gig0/0.10 | Subinterface (VLAN 10 Gateway) | 192.168.10.1 | 255.255.255.0 | N/A |
 | **MAIN-RTR** | Gig0/0.20 | Subinterface (VLAN 20 Gateway) | 192.168.20.1 | 255.255.255.0 | N/A |
 
-*Caption: Multi-switch topology mapping access ports, inter-switch trunks, management SVIs, and IP subnets.*
+Multi-switch topology mapping access ports, inter-switch trunks, management SVIs, and IP subnets.
 
-## 🏢 Real-World Context
+## Real-World Context
 In a real enterprise, network equipment is housed in secured wiring closets across multiple floors or buildings. Engineers do not use a physical console cable for routine tasks. Instead, each switch is assigned a management IP address on an SVI and accessed remotely through VTY lines — this is called **in-band management** because management traffic travels over the production network. (Out-of-band management uses the console or AUX port instead.)
 
 In this lab, VLAN 10 serves as the management VLAN: both switch SVIs sit in VLAN 10, and `ip default-gateway` points them at the router so they can be reached from other subnets. VTY lines 0–4 provide remote Telnet access to the switches.
 
-## ⚙️ Configuration Snippets
+## Configuration Snippets
 
 ### Phase 1: Switch 1 Configuration (MAIN-SW)
 ```text
@@ -80,7 +80,7 @@ line vty 0 4
  transport input telnet
 end
 ```
-*Caption: VLANs, access ports, trunks, the management SVI, default gateway, and VTY lines for remote access. Credentials are lab-only.*
+VLANs, access ports, trunks, the management SVI, default gateway, and VTY lines for remote access. Credentials are lab-only.
 
 ### Phase 2: Switch 2 Configuration (SUB-SW)
 ```text
@@ -123,7 +123,7 @@ line vty 0 4
  transport input telnet
 end
 ```
-*Caption: The remote switch receives its own management SVI (192.168.10.3) and matching VTY configuration so it can be reached across the trunk.*
+The remote switch receives its own management SVI (192.168.10.3) and matching VTY configuration so it can be reached across the trunk.
 
 ### Phase 3: Router Configuration (MAIN-RTR)
 ```text
@@ -145,9 +145,9 @@ interface gigabitEthernet 0/0.20
  ip address 192.168.20.1 255.255.255.0
 end
 ```
-*Caption: Router-on-a-stick gateways for VLANs 10 and 20. The switches use 192.168.10.1 as their default gateway for management traffic.*
+Router-on-a-stick gateways for VLANs 10 and 20. The switches use 192.168.10.1 as their default gateway for management traffic.
 
-## ✅ Verification & Testing
+## Verification & Testing
 
 ### 1. Management SVI Status (MAIN-SW)
 ```text
@@ -161,7 +161,7 @@ GigabitEthernet0/1     unassigned      YES unset  up                    up
 GigabitEthernet0/2     unassigned      YES unset  up                    up
 Vlan10                 192.168.10.2    YES manual up                    up
 ```
-*Caption: The management SVI `Vlan10` is up/up with the assigned management address, confirming in-band reachability.*
+The management SVI `Vlan10` is up/up with the assigned management address, confirming in-band reachability.
 
 ### 2. Management Reachability from a PC (PC0)
 Pinged both switch SVIs from PC0 (192.168.10.10):
@@ -184,7 +184,7 @@ Reply from 192.168.10.3: bytes=32 time<1ms TTL=255
 Reply from 192.168.10.3: bytes=32 time<1ms TTL=255
 Reply from 192.168.10.3: bytes=32 time<1ms TTL=255
 ```
-*Caption: Both management SVIs answer ICMP with TTL 255 (a locally generated reply), proving the switches are reachable across the network.*
+Both management SVIs answer ICMP with TTL 255 (a locally generated reply), proving the switches are reachable across the network.
 
 ### 3. Remote Telnet Login (PC0 → SUB-SW)
 ```text
@@ -202,6 +202,12 @@ SUB-SW# conf t
 Enter configuration commands, one per line.  End with CNTL/Z.
 SUB-SW(config)#
 ```
-*Caption: A successful Telnet session from PC0 into the remote switch's VTY lines, confirming remote CLI administration works without a console cable.*
+A successful Telnet session from PC0 into the remote switch's VTY lines, confirming remote CLI administration works without a console cable.
 
-> ⚠️ **Security note:** Telnet sends credentials in cleartext. Production networks should use SSH instead. SSH remote management is the next lab in this section: [SSH Remote Management](../ssh-remote-management/).
+## What I Learned
+- An SVI gives the switch its own IP address on a VLAN. That is how the device is managed in-band, over the production network.
+- A Layer 2 switch needs `ip default-gateway` so management traffic can leave the local subnet.
+- The management VLAN has to be allowed across every trunk on the path. If it is pruned or missing from a trunk, the switch becomes unreachable even though the physical link is up.
+- Telnet works, but it sends credentials in cleartext. That limitation led directly to the SSH lab.
+
+> **Security note:** Telnet sends credentials in cleartext. Production networks should use SSH instead. SSH remote management is the next lab in this section: [SSH Remote Management](../ssh-remote-management/).

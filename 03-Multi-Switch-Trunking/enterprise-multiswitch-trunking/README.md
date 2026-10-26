@@ -1,12 +1,12 @@
 # Lab: Enterprise Multi-Switch Inter-VLAN Routing & Trunking
 
-## 🎯 Objective
+## Objective
 Designed and deployed a scalable, multi-switch enterprise network where multiple departments (Sales and Engineering) span across different physical switches, utilizing IEEE 802.1Q inter-switch trunking and Router-on-a-Stick routing.
 
-## 🖧 Network Topology
+## Network Topology
 ![Topology Diagram](topology.png)
 
-## 🖧 Network Topology & IP Addressing Scheme
+## Network Topology & IP Addressing Scheme
 
 | Device Name | Interface | Assigned VLAN / Function | IP Address | Subnet Mask | Default Gateway |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -24,9 +24,9 @@ Designed and deployed a scalable, multi-switch enterprise network where multiple
 | **MAIN-RTR**| Gig0/0.10 | Subinterface (VLAN 10 Gateway) | 192.168.10.1 | 255.255.255.0 | N/A |
 | **MAIN-RTR**| Gig0/0.20 | Subinterface (VLAN 20 Gateway) | 192.168.20.1 | 255.255.255.0 | N/A |
 
-*Caption: Multi-switch enterprise topology mapping port allocations, inter-switch trunk links, and IP subnets.*
+Multi-switch enterprise topology mapping port allocations, inter-switch trunk links, and IP subnets.
 
-## ⚙️ Configuration Snippets
+## Configuration Snippets
 
 ### Phase 1: Switch 1 Configuration (MAIN-SW)
 ```text
@@ -56,7 +56,7 @@ interface gigabitEthernet 0/2
  no shutdown
 end
 ```
-*Caption: Creating VLAN databases, binding access ports to local PCs, and enabling trunking on router and Switch 2 uplinks.*
+Creating VLAN databases, binding access ports to local PCs, and enabling trunking on router and Switch 2 uplinks.
 
 ### Phase 2: Switch 2 Configuration (SUB-SW)
 ```text
@@ -82,7 +82,7 @@ interface gigabitEthernet 0/1
  no shutdown
 end
 ```
-*Caption: Provisioning identical VLAN databases on Switch 2 and establishing an inter-switch trunk back to Switch 1.*
+Provisioning identical VLAN databases on Switch 2 and establishing an inter-switch trunk back to Switch 1.
 
 ### Phase 3: Router Configuration (MAIN-RTR)
 ```text
@@ -102,9 +102,9 @@ interface gigabitEthernet 0/0.20
  ip address 192.168.20.1 255.255.255.0
 end
 ```
-*Caption: Configuring physical port activation and 802.1Q subinterfaces to act as default gateways for VLANs 10 and 20.*
+Configuring physical port activation and 802.1Q subinterfaces to act as default gateways for VLANs 10 and 20.
 
-## ✅ Verification & Testing
+## Verification & Testing
 
 ### 1. Trunk Link Verification (MAIN-SW)
 ```text
@@ -125,7 +125,7 @@ Port        Vlans in spanning tree forwarding state and not pruned
 Gig0/1      1,10,20
 Gig0/2      1,10,20
 ```
-*Caption: Gig0/1 (router uplink) and Gig0/2 (inter-switch uplink) are both trunking and actively carrying VLANs 10 and 20.*
+Gig0/1 (router uplink) and Gig0/2 (inter-switch uplink) are both trunking and actively carrying VLANs 10 and 20.
 
 ### 2. Trunk Link Verification (SUB-SW)
 ```text
@@ -142,7 +142,7 @@ Gig0/1      1,10,20
 Port        Vlans in spanning tree forwarding state and not pruned
 Gig0/1      1,10,20
 ```
-*Caption: The SUB-SW side of the inter-switch link is also trunking and forwarding VLANs 10 and 20, confirming both ends agree on the trunk.*
+The SUB-SW side of the inter-switch link is also trunking and forwarding VLANs 10 and 20, confirming both ends agree on the trunk.
 
 ### 3. VLAN Assignment Verification (MAIN-SW)
 ```text
@@ -162,7 +162,7 @@ VLAN Name                             Status    Ports
 1004 fddinet-default                  active
 1005 trnet-default                    active
 ```
-*Caption: Local access ports are correctly bound to their VLANs (Fa0/1–2 → VLAN 10, Fa0/3–4 → VLAN 20). Trunk ports are not listed as access ports.*
+Local access ports are correctly bound to their VLANs (Fa0/1–2 → VLAN 10, Fa0/3–4 → VLAN 20). Trunk ports are not listed as access ports.
 
 ### 4. VLAN Assignment Verification (SUB-SW)
 ```text
@@ -183,14 +183,14 @@ VLAN Name                             Status    Ports
 1004 fddinet-default                  active
 1005 trnet-default                    active
 ```
-*Caption: Remote access ports match the same VLAN plan. Gig0/2 appears in VLAN 1 because it is an unused port left in the default VLAN — only Gig0/1 is configured as the trunk.*
+Remote access ports match the same VLAN plan. Gig0/2 appears in VLAN 1 because it is an unused port left in the default VLAN — only Gig0/1 is configured as the trunk.
 
 ### 5. Intra-VLAN Cross-Switch Communication (VLAN 10)
 Pinged from PC0 (MAIN-SW) to PC4 (SUB-SW):
 ```text
 C:\> ping 192.168.10.30
 ```
-**Actual Output:**
+Output:
 ```text
 Reply from 192.168.10.30: bytes=32 time<1ms TTL=128
 Reply from 192.168.10.30: bytes=32 time<1ms TTL=128
@@ -199,14 +199,14 @@ Reply from 192.168.10.30: bytes=32 time<1ms TTL=128
 
 Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
 ```
-*Caption: Successful 0% packet loss test proving that VLAN 10 traffic successfully traverses across physical switches via the inter-switch trunk.*
+Successful 0% packet loss test proving that VLAN 10 traffic successfully traverses across physical switches via the inter-switch trunk.
 
 ### 6. Inter-VLAN Routing Across Switches
 Pinged from PC0 (MAIN-SW in VLAN 10) to PC7 (SUB-SW in VLAN 20):
 ```text
 C:\> ping 192.168.20.40
 ```
-**Actual Output:**
+Output:
 ```text
 Request timed out.
 Reply from 192.168.20.40: bytes=32 time<1ms TTL=127
@@ -215,4 +215,12 @@ Reply from 192.168.20.40: bytes=32 time<1ms TTL=127
 
 Packets: Sent = 4, Received = 3, Lost = 1 (25% loss)
 ```
-*Caption: Successful inter-VLAN routing test showing packets traversing switches, crossing trunks, and routing through the gateway to reach the alternate subnet. The first packet times out while the router resolves the destination MAC via ARP; the remaining three replies confirm end-to-end connectivity with TTL 127 (one routed hop).*
+Successful inter-VLAN routing test showing packets traversing switches, crossing trunks, and routing through the gateway to reach the alternate subnet. The first packet times out while the router resolves the destination MAC via ARP; the remaining three replies confirm end-to-end connectivity with TTL 127 (one routed hop).
+
+## What I Learned
+- Both ends of a trunk must agree on the trunk configuration. `show interfaces trunk` on each switch was the fastest way to confirm that.
+- Unused ports stay in VLAN 1. On SUB-SW, Gig0/2 appeared in VLAN 1 because only Gig0/1 was configured as the trunk. That was expected, not a fault.
+- Same-VLAN traffic crosses the trunk at Layer 2 with TTL 128. Cross-VLAN traffic goes up to the router and comes back with TTL 127, which made the routed path visible in the ping output.
+
+### Issues I Hit
+- The first inter-VLAN ping timed out while ARP resolved. The next three replies succeeded. I confirmed the path with the TTL values instead of treating the first timeout as a failure.
