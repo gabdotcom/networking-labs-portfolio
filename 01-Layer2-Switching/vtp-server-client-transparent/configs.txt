@@ -1,0 +1,84 @@
+! --- LAB: VTP Server, Client, and Transparent Modes ---
+! --- DEVICE 1: SW1 (VTP Server) ---
+! Note: the VTP password below is lab-only. Do not reuse it in production.
+
+enable
+configure terminal
+
+hostname SW1
+
+! VTP domain settings
+vtp mode server
+vtp domain ENTERPRISE
+vtp version 2
+vtp password Cisco123
+
+! VLANs owned by the server
+vlan 10
+ name SALES
+vlan 20
+ name ENGINEERING
+vlan 30
+ name GUEST
+exit
+
+! Trunk to SW2
+! Leave the allowed VLAN list at default. VTP advertisements use VLAN 1.
+interface gigabitEthernet 0/1
+ switchport mode trunk
+ no shutdown
+exit
+
+end
+write memory
+
+
+! --- DEVICE 2: SW2 (VTP Client) ---
+
+enable
+configure terminal
+
+hostname SW2
+
+! Client mode: SW2 receives the VLAN database from SW1
+vtp mode client
+vtp domain ENTERPRISE
+vtp version 2
+vtp password Cisco123
+
+! Gig0/1 to SW1, Gig0/2 to SW3
+interface range gigabitEthernet 0/1 - 2
+ switchport mode trunk
+ no shutdown
+exit
+
+end
+write memory
+
+
+! --- DEVICE 3: SW3 (VTP Transparent) ---
+
+enable
+configure terminal
+
+hostname SW3
+
+! Transparent mode: keep a local VLAN database and forward advertisements
+vtp mode transparent
+vtp domain ENTERPRISE
+vtp version 2
+vtp password Cisco123
+
+! Local VLAN that must not propagate
+vlan 40
+ name LOCAL-ONLY
+exit
+
+! Trunk to SW2
+interface gigabitEthernet 0/1
+ switchport mode trunk
+ no shutdown
+exit
+
+end
+write memory
