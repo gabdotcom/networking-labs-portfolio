@@ -1,4 +1,4 @@
-# CCNA Lab Portfolio
+#Lab Portfolio
 
 Hands-on Cisco Packet Tracer labs covering Layer 2 switching, VLANs, trunking, inter-VLAN routing, and in-band management. Each lab folder contains a README, full device configurations, and a topology diagram.
 
