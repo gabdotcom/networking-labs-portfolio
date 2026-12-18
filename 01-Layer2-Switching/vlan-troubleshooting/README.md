@@ -29,26 +29,10 @@ The trunk used native VLAN 99 and allowed VLANs 10, 20, and 99 on both ends.
 
 No default gateway was configured. Same-VLAN pings were tested. VLAN 99 was both the native VLAN and management VLAN here to keep the lab small; production should use a separate unused native VLAN.
 
-## Configuration
+## Design
+Both switches use the same trunk settings: Gig0/1 is an 802.1Q trunk with native VLAN 99 and allowed VLANs 10, 20, and 99. Fa0/1 is an access port in VLAN 10, and Fa0/2 is an access port in VLAN 20. Each switch also has an SVI in VLAN 99.
+
 Full configurations: [configs.txt](configs.txt)
-
-```text
-! SW1 and SW2 trunk
-interface gigabitEthernet 0/1
- switchport mode trunk
- switchport trunk native vlan 99
- switchport trunk allowed vlan 10,20,99
-
-! SW1 management SVI
-interface vlan 99
- ip address 192.168.99.1 255.255.255.0
-
-! SW2 management SVI
-interface vlan 99
- ip address 192.168.99.2 255.255.255.0
-```
-
-On both switches, Fa0/1 was an access port in VLAN 10 and Fa0/2 was an access port in VLAN 20. The trunk carried only VLANs 10, 20, and 99.
 
 ## Verification
 

@@ -16,25 +16,10 @@ Configured inter-VLAN routing between VLAN 10 (SALES) and VLAN 20 (ENGINEERING) 
 | MAIN-RTR | Gig0/0.10 | VLAN 10 gateway | 192.168.10.1 | - |
 | MAIN-RTR | Gig0/0.20 | VLAN 20 gateway | 192.168.20.1 | - |
 
-## Configuration
+## Design
+The switch port facing the router is a trunk. The router uses two 802.1Q subinterfaces: Gig0/0.10 for VLAN 10 and Gig0/0.20 for VLAN 20. Each subinterface is the default gateway for its VLAN. On MAIN-SW, Fa0/1 and Fa0/2 are access ports in VLAN 10, and Fa0/3 and Fa0/4 are access ports in VLAN 20.
+
 Full configurations: [configs.txt](configs.txt)
-
-```text
-! MAIN-SW
-interface gigabitEthernet 0/1
- switchport mode trunk
-
-! MAIN-RTR
-interface gigabitEthernet 0/0.10
- encapsulation dot1Q 10
- ip address 192.168.10.1 255.255.255.0
-
-interface gigabitEthernet 0/0.20
- encapsulation dot1Q 20
- ip address 192.168.20.1 255.255.255.0
-```
-
-The switch port facing the router is a trunk. Each subinterface is the default gateway for one VLAN.
 
 ## Verification
 `show ip interface brief` showed Gig0/0, Gig0/0.10, and Gig0/0.20 up/up.
@@ -54,8 +39,5 @@ The first ping timed out while ARP resolved. The next three replies confirmed in
 
 ## What I Learned
 - Router-on-a-stick uses one physical link with multiple 802.1Q subinterfaces, each acting as a VLAN gateway.
-- The switch port must be a trunk, and the subinterface VLAN ID must match the switch VLAN.
+- The switch port has to be a trunk, and the subinterface VLAN ID has to match the VLAN ID on the switch.
 - A first ping can time out while ARP resolves. Check the later replies before assuming the route is broken.
-
-### Issues I Hit
-- The first ping to PC2 timed out during ARP resolution. The next three replies succeeded, so the timeout was ARP, not a routing failure.

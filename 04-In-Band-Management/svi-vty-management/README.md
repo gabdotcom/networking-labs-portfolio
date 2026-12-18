@@ -1,7 +1,7 @@
 # Lab: In-Band Switch Management (SVI & VTY)
 
 ## Objective
-Configured in-band management on two switches. Each switch has an SVI in VLAN 10, a default gateway, and VTY lines for remote Telnet access. Builds on the multi-switch trunking lab.
+Configured in-band management on two switches. Each switch has an SVI in VLAN 10, a default gateway, and VTY lines for remote Telnet access. In-band means the switch is managed over the network instead of a console cable. Builds on the multi-switch trunking lab.
 
 ## Topology
 ![Topology Diagram](topology.png)
@@ -16,32 +16,10 @@ Configured in-band management on two switches. Each switch has an SVI in VLAN 10
 | SUB-SW | 10 (SVI) | 192.168.10.3 | 192.168.10.1 |
 | MAIN-RTR | 10 / 20 | 192.168.10.1 / 192.168.20.1 | - |
 
-## Context
-Switches are managed in-band through an SVI and VTY lines, not a console cable. A Layer 2 switch needs `ip default-gateway` so management traffic can leave the local subnet. Telnet is used here; SSH replaces it in the next lab.
+## Design
+MAIN-SW uses 192.168.10.2/24 on interface VLAN 10, and SUB-SW uses 192.168.10.3/24. Both point to 192.168.10.1 as the default gateway, which is the router subinterface for VLAN 10. VTY lines use a password and accept Telnet. Telnet is used here on purpose; the next lab replaces it with SSH.
 
-## Configuration
 Full configurations: [configs.txt](configs.txt)
-
-```text
-! MAIN-SW
-interface vlan 10
- ip address 192.168.10.2 255.255.255.0
- no shutdown
-ip default-gateway 192.168.10.1
-
-line vty 0 4
- password cisco123
- login
- transport input telnet
-
-! SUB-SW
-interface vlan 10
- ip address 192.168.10.3 255.255.255.0
- no shutdown
-ip default-gateway 192.168.10.1
-```
-
-The switch SVIs sit in VLAN 10. The default gateway points to the router subinterface.
 
 ## Verification
 `show ip interface brief` showed `Vlan10` up/up on MAIN-SW with 192.168.10.2.

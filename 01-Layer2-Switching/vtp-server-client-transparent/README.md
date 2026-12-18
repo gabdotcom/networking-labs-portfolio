@@ -13,9 +13,9 @@ Configured VTP version 2 on three switches. SW1 is the server and owns VLANs 10,
 | SW2 | CLIENT | Client | Gig0/2 | SW3 Gig0/1 |
 | SW3 | TRANSPARENT | Transparent | Gig0/1 | SW2 Gig0/2 |
 
-All links are 802.1Q trunks. No router or hosts are used.
+All links are 802.1Q trunks. No router or hosts were used.
 
-## VTP Design
+## Design
 | Setting | Value |
 | :--- | :--- |
 | Domain | `ENTERPRISE` |
@@ -25,7 +25,6 @@ All links are 802.1Q trunks. No router or hosts are used.
 | SW2 mode | Client |
 | SW3 mode | Transparent |
 
-## VLAN Plan
 | VLAN ID | Name | Created On | SW1 | SW2 | SW3 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 10 | SALES | SW1 | Present | Learned | Not synchronized |
@@ -33,33 +32,9 @@ All links are 802.1Q trunks. No router or hosts are used.
 | 30 | GUEST | SW1 | Present | Learned | Not synchronized |
 | 40 | LOCAL-ONLY | SW3 | Not present | Not present | Present |
 
-## Configuration
+SW3 was in transparent mode before VLAN 40 was created, so VLAN 40 stayed local.
+
 Full configurations: [configs.txt](configs.txt)
-
-```text
-! SW1
-vtp mode server
-vtp domain ENTERPRISE
-vtp version 2
-vtp password Cisco123
-
-! SW2
-vtp mode client
-vtp domain ENTERPRISE
-vtp version 2
-vtp password Cisco123
-
-! SW3
-vtp mode transparent
-vtp domain ENTERPRISE
-vtp version 2
-vtp password Cisco123
-
-vlan 40
- name LOCAL-ONLY
-```
-
-SW3 was placed in transparent mode before VLAN 40 was created, so VLAN 40 stayed local.
 
 ## Verification
 
@@ -73,29 +48,29 @@ SW3 was placed in transparent mode before VLAN 40 was created, so VLAN 40 stayed
 ### VLAN database
 | Switch | VLANs |
 | :--- | :--- |
-| **SW1** | 1, 10 SALES, 20 ENGINEERING, 30 GUEST, 1002-1005 |
-| **SW2** | 1, 10 SALES, 20 ENGINEERING, 30 GUEST, 1002-1005 |
-| **SW3** | 1, 40 LOCAL-ONLY, 1002-1005 |
+| SW1 | 1, 10 SALES, 20 ENGINEERING, 30 GUEST, 1002-1005 |
+| SW2 | 1, 10 SALES, 20 ENGINEERING, 30 GUEST, 1002-1005 |
+| SW3 | 1, 40 LOCAL-ONLY, 1002-1005 |
 
-SW2 matched SW1. SW3 did not install VLANs 10-30. SW1 and SW2 did not have VLAN 40.
+SW2 matched SW1. SW3 did not install VLANs 10, 20, or 30, and SW1 and SW2 did not have VLAN 40.
 
 ### Trunks
 | Switch | Trunk Ports | Active VLANs |
 | :--- | :--- | :--- |
-| **SW1** | Gig0/1 | 1, 10, 20, 30 |
-| **SW2** | Gig0/1, Gig0/2 | 1, 10, 20, 30 |
-| **SW3** | Gig0/1 | 1, 40 |
+| SW1 | Gig0/1 | 1, 10, 20, 30 |
+| SW2 | Gig0/1, Gig0/2 | 1, 10, 20, 30 |
+| SW3 | Gig0/1 | 1, 40 |
 
 ### Client restriction
 Creating VLAN 50 on SW2 was rejected because VTP clients cannot modify the VLAN database.
 
 ### Transparent isolation
-Creating VLAN 50 on SW3 did not add it to SW1 or SW2. The test VLAN was removed afterward.
+Creating VLAN 50 on SW3 did not add it to SW1 or SW2. I removed the test VLAN afterward.
 
 ## What I Learned
 - VTP synchronizes VLAN definitions, not port assignments.
-- A VTP client cannot create VLANs. Changes must be made on the server.
+- A VTP client cannot create VLANs. Changes have to be made on the server.
 - Transparent mode keeps a local VLAN database and does not synchronize.
 - VTP advertisements use VLAN 1, so VLAN 1 must stay allowed on the trunks.
-- A server with a higher revision can overwrite other switches. Check a new switch before connecting it.
+- A server with a higher revision number can overwrite other switches. Check a new switch before connecting it.
 - SW3 had to be in transparent mode before VLAN 40 was created.
