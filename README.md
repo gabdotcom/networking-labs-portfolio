@@ -7,6 +7,7 @@ Cisco Packet Tracer labs I built while working through the CCNA. Each lab folder
 - [Department VLAN Build](./01-Layer2-Switching/department-vlan-build/) - Two VLANs on one switch with PCs separated by department.
 - [VTP Server, Client, and Transparent Modes](./01-Layer2-Switching/vtp-server-client-transparent/) - Three switches sharing VLANs with VTP, including a transparent switch with a local VLAN.
 - [VLAN and Trunk Troubleshooting](./01-Layer2-Switching/vlan-troubleshooting/) - Four trunk and VLAN faults, diagnosed with show commands and fixed one at a time.
+- [STP Fundamentals](./01-Layer2-Switching/stp-fundamentals/) - Three switches with redundant links, per-VLAN root bridges, and a trunk failover test.
 
 ## Routing and Inter-VLAN
 
